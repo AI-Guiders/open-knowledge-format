@@ -1,0 +1,42 @@
+# Publish OpenKnowledgeFormat to nuget.org via Trusted Publishing (OIDC).
+# nuget.org (LonelySoul): TP -> owner AI-Guiders, repo open-knowledge-format, workflow release.yml
+name: release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-path: global.json
+
+      - name: Build and verify
+        run: |
+          dotnet build -c Release
+          dotnet run --project samples/OpenKnowledgeFormat.Verify/OpenKnowledgeFormat.Verify.csproj --no-build -c Release
+
+      - name: Pack
+        run: dotnet pack src/OpenKnowledgeFormat/OpenKnowledgeFormat.csproj -c Release --no-build --output ./artifacts
+
+      - name: NuGet login (OIDC)
+        uses: NuGet/login@v1
+        id: nuget_login
+        with:
+          user: LonelySoul
+
+      - name: Push nupkg / snupkg
+        env:
+          NUGET_API_KEY: ${{ steps.nuget_login.outputs.NUGET_API_KEY }}
+        run: bash scripts/nuget/push-artifacts.sh 'artifacts/OpenKnowledgeFormat.*.nupkg'

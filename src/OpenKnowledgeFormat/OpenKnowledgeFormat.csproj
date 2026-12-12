@@ -10,6 +10,14 @@
     <Description>Vendor-neutral .NET library for Open Knowledge Format (OKF) v0.3 built on unified Markdig AST, SharpYaml (YAML 1.2 Core Schema), typed Extensions, bundle conformance validation, and DI.</Description>
     <PackageTags>okf;open-knowledge-format;markdown;yaml;markdig;sharpyaml;knowledge-base</PackageTags>
     <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageProjectUrl>https://github.com/AI-Guiders/open-knowledge-format</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/AI-Guiders/open-knowledge-format</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <Deterministic>true</Deterministic>
+    <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
   </PropertyGroup>
 
   <ItemGroup>
