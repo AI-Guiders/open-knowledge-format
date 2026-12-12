@@ -1,5 +1,5 @@
 # Publish OpenKnowledgeFormat to nuget.org via Trusted Publishing (OIDC).
-# nuget.org (AIGuiders): TP -> owner AI-Guiders, repo open-knowledge-format, workflow release.yml
+# nuget.org (creator LonelySoul, owner AIGuiders): TP -> owner AI-Guiders, repo open-knowledge-format, workflow release.yml
 name: release
 
 on:
@@ -20,7 +20,7 @@ jobs:
 
       - uses: actions/setup-dotnet@v4
         with:
-          global-json-path: global.json
+          global-json-file: global.json
 
       - name: Build and verify
         run: |
@@ -34,7 +34,7 @@ jobs:
         uses: NuGet/login@v1
         id: nuget_login
         with:
-          user: AIGuiders
+          user: LonelySoul
 
       - name: Push nupkg / snupkg
         env:
