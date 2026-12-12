@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>OpenKnowledgeFormat</RootNamespace>
+    <AssemblyName>OpenKnowledgeFormat</AssemblyName>
+    <PackageId>OpenKnowledgeFormat</PackageId>
+    <Version>0.3.0</Version>
+    <Authors>Dmitry Karataev; AI-Guiders</Authors>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <Description>Vendor-neutral .NET library for Open Knowledge Format (OKF) v0.3 built on unified Markdig AST, SharpYaml (YAML 1.2 Core Schema), typed Extensions, bundle conformance validation, and DI.</Description>
+    <PackageTags>okf;open-knowledge-format;markdown;yaml;markdig;sharpyaml;knowledge-base</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Markdig" Version="1.6.0" />
+    <PackageReference Include="SharpYaml" Version="3.18.0" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\..\README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+</Project>

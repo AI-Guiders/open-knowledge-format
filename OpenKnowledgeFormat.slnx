@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/OpenKnowledgeFormat/OpenKnowledgeFormat.csproj" />
+  </Folder>
+  <Folder Name="/samples/">
+    <Project Path="samples/OpenKnowledgeFormat.Verify/OpenKnowledgeFormat.Verify.csproj" />
+  </Folder>
+</Solution>
