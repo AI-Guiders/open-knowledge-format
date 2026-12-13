@@ -74,79 +74,118 @@ public sealed record BundleContent
         var comparison = OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
         var allFiles = new HashSet<string>(comparison);
         var allDirs = new HashSet<string>(comparison);
-        var markdownFiles = new List<BundleFile>();
+        var mdEntries = new List<(string RelativePath, string FullPath)>();
+        var visitedDirs = new HashSet<string>(comparison);
 
-        foreach (var dirPath in Directory.EnumerateDirectories(fullRoot, "*", SearchOption.AllDirectories))
+        var rootDir = new DirectoryInfo(fullRoot);
+        if (IsReparsePointEscapingBundle(fullRoot, rootDir, out var resolvedRoot))
         {
-            var relDir = NormalizeRelative(Path.GetRelativePath(fullRoot, dirPath));
-            if (HasDotSegment(relDir) || IsSymlinkEscapingBundle(fullRoot, dirPath))
-            {
-                continue;
-            }
-
-            allDirs.Add(relDir);
+            return new BundleContent(fullRoot, [], allFiles, allDirs);
         }
 
-        foreach (var filePath in Directory.EnumerateFiles(fullRoot, "*", SearchOption.AllDirectories)
-                     .OrderBy(p => p, StringComparer.Ordinal))
+        visitedDirs.Add(resolvedRoot ?? rootDir.FullName);
+
+        var stack = new Stack<DirectoryInfo>();
+        stack.Push(rootDir);
+
+        while (stack.Count > 0)
         {
-            var rel = NormalizeRelative(Path.GetRelativePath(fullRoot, filePath));
-            if (HasDotSegment(rel) || IsSymlinkEscapingBundle(fullRoot, filePath))
+            var current = stack.Pop();
+            IEnumerable<FileSystemInfo> entries;
+            try
+            {
+                entries = current.EnumerateFileSystemInfos("*", SearchOption.TopDirectoryOnly);
+            }
+            catch
             {
                 continue;
             }
 
-            allFiles.Add(rel);
-            if (filePath.EndsWith(".md", StringComparison.OrdinalIgnoreCase))
+            foreach (var entry in entries)
             {
-                var content = StripBom(File.ReadAllText(filePath, Encoding.UTF8));
-                markdownFiles.Add(new BundleFile(rel, content));
+                if (entry.Name.StartsWith('.'))
+                {
+                    continue;
+                }
+
+                if (entry is DirectoryInfo subDir)
+                {
+                    if (IsReparsePointEscapingBundle(fullRoot, subDir, out var resolvedSub))
+                    {
+                        continue;
+                    }
+
+                    if (!visitedDirs.Add(resolvedSub ?? subDir.FullName))
+                    {
+                        continue;
+                    }
+
+                    var relDir = NormalizeRelative(Path.GetRelativePath(fullRoot, subDir.FullName));
+                    allDirs.Add(relDir);
+                    stack.Push(subDir);
+                }
+                else if (entry is FileInfo file)
+                {
+                    if (IsReparsePointEscapingBundle(fullRoot, file, out _))
+                    {
+                        continue;
+                    }
+
+                    var rel = NormalizeRelative(Path.GetRelativePath(fullRoot, file.FullName));
+                    allFiles.Add(rel);
+                    if (file.Name.EndsWith(".md", StringComparison.OrdinalIgnoreCase))
+                    {
+                        mdEntries.Add((rel, file.FullName));
+                    }
+                }
+            }
+        }
+
+        mdEntries.Sort((a, b) => string.Compare(a.RelativePath, b.RelativePath, StringComparison.Ordinal));
+        var markdownFiles = new BundleFile[mdEntries.Count];
+        if (mdEntries.Count > 16)
+        {
+            Parallel.For(0, mdEntries.Count, i =>
+            {
+                var (rel, fullPath) = mdEntries[i];
+                var content = StripBom(File.ReadAllText(fullPath, Encoding.UTF8));
+                markdownFiles[i] = new BundleFile(rel, content);
+            });
+        }
+        else
+        {
+            for (var i = 0; i < mdEntries.Count; i++)
+            {
+                var (rel, fullPath) = mdEntries[i];
+                var content = StripBom(File.ReadAllText(fullPath, Encoding.UTF8));
+                markdownFiles[i] = new BundleFile(rel, content);
             }
         }
 
         return new BundleContent(fullRoot, markdownFiles, allFiles, allDirs);
     }
 
-    private static bool HasDotSegment(string relativePosixPath) =>
-        relativePosixPath
-            .Split('/', StringSplitOptions.RemoveEmptyEntries)
-            .Any(segment => segment.StartsWith('.'));
-
-    private static bool IsSymlinkEscapingBundle(string fullRoot, string path)
+    private static bool IsReparsePointEscapingBundle(string fullRoot, FileSystemInfo info, out string? resolvedFullPath)
     {
+        resolvedFullPath = null;
+        if ((info.Attributes & FileAttributes.ReparsePoint) == 0)
+        {
+            return false;
+        }
+
         try
         {
-            var info = new FileInfo(path);
             if (info.LinkTarget is not null)
             {
                 var resolved = info.ResolveLinkTarget(returnFinalTarget: true);
-                if (resolved is not null && !BundlePathResolver.IsInsideBundle(fullRoot, resolved.FullName))
+                if (resolved is not null)
                 {
-                    return true;
-                }
-            }
-
-            var dir = Directory.Exists(path) ? new DirectoryInfo(path) : info.Directory;
-            while (dir is not null && BundlePathResolver.IsInsideBundle(fullRoot, dir.FullName))
-            {
-                if (dir.LinkTarget is not null)
-                {
-                    var resolvedDir = dir.ResolveLinkTarget(returnFinalTarget: true);
-                    if (resolvedDir is not null && !BundlePathResolver.IsInsideBundle(fullRoot, resolvedDir.FullName))
+                    resolvedFullPath = resolved.FullName;
+                    if (!BundlePathResolver.IsInsideBundle(fullRoot, resolved.FullName))
                     {
                         return true;
                     }
                 }
-
-                if (string.Equals(
-                        dir.FullName.TrimEnd(Path.DirectorySeparatorChar),
-                        fullRoot.TrimEnd(Path.DirectorySeparatorChar),
-                        OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal))
-                {
-                    break;
-                }
-
-                dir = dir.Parent;
             }
         }
         catch

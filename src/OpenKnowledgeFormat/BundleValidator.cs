@@ -72,10 +72,24 @@ public sealed partial class BundleValidator : IBundleValidator
             }
             : Array.Empty<ValidationFinding>();
 
-        var perFile = bundle.Files
+        var orderedFiles = bundle.Files
             .OrderBy(f => BundleContent.NormalizeRelative(f.RelativePath), StringComparer.Ordinal)
-            .Select(file => ValidateFile(bundle, file, now, allowRootFallback))
             .ToArray();
+        var perFile = new FileValidationOutcome[orderedFiles.Length];
+        if (orderedFiles.Length > 32)
+        {
+            Parallel.For(0, orderedFiles.Length, i =>
+            {
+                perFile[i] = ValidateFile(bundle, orderedFiles[i], now, allowRootFallback);
+            });
+        }
+        else
+        {
+            for (var i = 0; i < orderedFiles.Length; i++)
+            {
+                perFile[i] = ValidateFile(bundle, orderedFiles[i], now, allowRootFallback);
+            }
+        }
 
         var findings = rootIndexMissing
             .Concat(perFile.SelectMany(r => r.Findings))
