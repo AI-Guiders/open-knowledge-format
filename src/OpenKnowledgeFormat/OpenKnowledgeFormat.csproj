@@ -1,5 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
-
+﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <RootNamespace>OpenKnowledgeFormat</RootNamespace>
     <AssemblyName>OpenKnowledgeFormat</AssemblyName>
@@ -19,15 +18,25 @@
     <Deterministic>true</Deterministic>
     <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
   </PropertyGroup>
-
   <ItemGroup>
-    <PackageReference Include="Markdig" Version="1.6.0" />
+    <PackageReference Include="Markdig" Version="1.7.1" />
     <PackageReference Include="SharpYaml" Version="3.18.0" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.0" />
   </ItemGroup>
-
   <ItemGroup>
     <None Include="..\..\README.md" Pack="true" PackagePath="\" />
   </ItemGroup>
-
+  <ItemGroup>
+    <Analyzer Include="C:\Users\dkara\AppData\Local\Temp\AIGuiders\RoslynMcp\analyzers\55164-f746665a5ea04824a9885abb0633420c\4453C4FDB789D832A90632D9F40A8BF3742B91C44F5DD0246C03E6B907481C1F\Microsoft.CodeAnalysis.CSharp.NetAnalyzers.dll" />
+    <Analyzer Include="C:\Users\dkara\AppData\Local\Temp\AIGuiders\RoslynMcp\analyzers\55164-f746665a5ea04824a9885abb0633420c\4453C4FDB789D832A90632D9F40A8BF3742B91C44F5DD0246C03E6B907481C1F\Microsoft.CodeAnalysis.NetAnalyzers.dll" />
+    <Analyzer Include="C:\Users\dkara\AppData\Local\Temp\AIGuiders\RoslynMcp\analyzers\55164-f746665a5ea04824a9885abb0633420c\5D60EA2318C36B90D747F82379EB355204A42613C3A921B4AE975EF4FC7FC00C\Microsoft.Extensions.Logging.Generators.dll" />
+    <Analyzer Include="C:\Users\dkara\AppData\Local\Temp\AIGuiders\RoslynMcp\analyzers\55164-f746665a5ea04824a9885abb0633420c\5D60EA2318C36B90D747F82379EB355204A42613C3A921B4AE975EF4FC7FC00C\Microsoft.Extensions.Options.SourceGeneration.dll" />
+    <Analyzer Include="C:\Users\dkara\AppData\Local\Temp\AIGuiders\RoslynMcp\analyzers\55164-f746665a5ea04824a9885abb0633420c\5D60EA2318C36B90D747F82379EB355204A42613C3A921B4AE975EF4FC7FC00C\Microsoft.Interop.ComInterfaceGenerator.dll" />
+    <Analyzer Include="C:\Users\dkara\AppData\Local\Temp\AIGuiders\RoslynMcp\analyzers\55164-f746665a5ea04824a9885abb0633420c\5D60EA2318C36B90D747F82379EB355204A42613C3A921B4AE975EF4FC7FC00C\Microsoft.Interop.JavaScript.JSImportGenerator.dll" />
+    <Analyzer Include="C:\Users\dkara\AppData\Local\Temp\AIGuiders\RoslynMcp\analyzers\55164-f746665a5ea04824a9885abb0633420c\5D60EA2318C36B90D747F82379EB355204A42613C3A921B4AE975EF4FC7FC00C\Microsoft.Interop.LibraryImportGenerator.dll" />
+    <Analyzer Include="C:\Users\dkara\AppData\Local\Temp\AIGuiders\RoslynMcp\analyzers\55164-f746665a5ea04824a9885abb0633420c\5D60EA2318C36B90D747F82379EB355204A42613C3A921B4AE975EF4FC7FC00C\Microsoft.Interop.SourceGeneration.dll" />
+    <Analyzer Include="C:\Users\dkara\AppData\Local\Temp\AIGuiders\RoslynMcp\analyzers\55164-f746665a5ea04824a9885abb0633420c\5D60EA2318C36B90D747F82379EB355204A42613C3A921B4AE975EF4FC7FC00C\System.Text.Json.SourceGeneration.dll" />
+    <Analyzer Include="C:\Users\dkara\AppData\Local\Temp\AIGuiders\RoslynMcp\analyzers\55164-f746665a5ea04824a9885abb0633420c\5D60EA2318C36B90D747F82379EB355204A42613C3A921B4AE975EF4FC7FC00C\System.Text.RegularExpressions.Generator.dll" />
+    <Analyzer Include="C:\Users\dkara\AppData\Local\Temp\AIGuiders\RoslynMcp\analyzers\55164-f746665a5ea04824a9885abb0633420c\9F3BED2E399586A43642EC18582E8D30AF42515AE8F0B398F3BCD9E0F133AF63\SharpYaml.SourceGenerator.dll" />
+  </ItemGroup>
 </Project>
