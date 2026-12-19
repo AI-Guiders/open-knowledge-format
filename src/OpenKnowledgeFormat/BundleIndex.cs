@@ -194,4 +194,37 @@ public sealed record BundleIndex(
 
         return new BundleIndexEntry(title, link.Url!, description);
     }
+
+    /// <summary>
+    /// Builds ordered <see cref="BundleIndexSection"/> groups from scanned concepts.
+    /// Defaults to grouping by top-level directory (or "General" for root files).
+    /// </summary>
+    public static IReadOnlyList<BundleIndexSection> BuildSections(
+        IEnumerable<ScannedConcept> concepts,
+        Func<ScannedConcept, string>? groupBy = null,
+        bool includeDescriptions = true)
+    {
+        ArgumentNullException.ThrowIfNull(concepts);
+        var selector = groupBy ?? DefaultGroupSelector;
+
+        return concepts
+            .GroupBy(selector, StringComparer.Ordinal)
+            .OrderBy(g => g.Key, StringComparer.Ordinal)
+            .Select(g => new BundleIndexSection(
+                g.Key,
+                g.OrderBy(c => c.RelativePath, StringComparer.Ordinal)
+                    .Select(c => new BundleIndexEntry(
+                        c.Title,
+                        c.RelativePath,
+                        includeDescriptions ? c.Description : null))
+                    .ToArray()))
+            .ToArray();
+    }
+
+    private static string DefaultGroupSelector(ScannedConcept concept)
+    {
+        var normalized = BundleContent.NormalizeRelative(concept.RelativePath);
+        var slash = normalized.IndexOf('/');
+        return slash > 0 ? normalized[..slash] : "General";
+    }
 }
